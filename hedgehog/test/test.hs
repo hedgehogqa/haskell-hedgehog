@@ -8,6 +8,7 @@ import qualified Test.Hedgehog.Maybe
 import qualified Test.Hedgehog.Seed
 import qualified Test.Hedgehog.Skip
 import qualified Test.Hedgehog.Text
+import qualified Test.Hedgehog.Tree
 import qualified Test.Hedgehog.Zip
 
 
@@ -22,5 +23,6 @@ main =
     , Test.Hedgehog.Seed.tests
     , Test.Hedgehog.Skip.tests
     , Test.Hedgehog.Text.tests
+    , Test.Hedgehog.Tree.tests
     , Test.Hedgehog.Zip.tests
     ]

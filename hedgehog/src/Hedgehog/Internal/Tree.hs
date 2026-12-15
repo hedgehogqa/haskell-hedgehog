@@ -595,16 +595,11 @@ listenTreeT w0 (TreeT m) =
     (x, w) <- listen m
     pure $ listenNodeT (mappend w0 w) x
 
--- FIXME This just throws away the writer modification function.
-passNodeT :: MonadWriter w m => NodeT m (a, w -> w) -> NodeT m a
-passNodeT (NodeT (x, _) xs) =
-  NodeT x $
-    fmap passTreeT xs
-
 passTreeT :: MonadWriter w m => TreeT m (a, w -> w) -> TreeT m a
-passTreeT (TreeT m) =
-  TreeT $
-    pure . passNodeT =<< m
+passTreeT (TreeT step) =
+  TreeT . pass $ do
+    NodeT (x, f) xs <- step
+    pure (NodeT x (fmap passTreeT xs), f)
 
 instance MonadWriter w m => MonadWriter w (TreeT m) where
   writer =
