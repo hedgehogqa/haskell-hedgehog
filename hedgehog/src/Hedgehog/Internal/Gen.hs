@@ -1333,7 +1333,14 @@ fromPred p a = a <$ guard (p a)
 --   Shrinks of the generated value will also satisfy the predicate. From the
 --   original generator's shrink tree, any values that fail the predicate will
 --   be removed, but any subsequent shrinks that satisfy it will be retained.
---   Compared to 'filter', shrinking may be slower but will be optimal.
+--   Compared to 'filterT', shrinking may be slower but will be optimal.
+--
+--   To retain those subsequent shrinks, 'filter' searches the shrink tree below
+--   each removed value. If nothing there satisfies the predicate, this forces
+--   the entire tree below that value. For a large tree this can take very long,
+--   and for an infinite tree it never ends. The shrink limit doesn't stop the
+--   search, because it only counts shrinks that were found. If shrinking hangs,
+--   use 'filterT', or set a time limit with 'Hedgehog.withShrinkTimeoutMicros'.
 --
 --   It's possible that the predicate will never pass, or will only pass at a
 --   larger size than we're currently running at. To avoid looping forever, we
@@ -1350,7 +1357,8 @@ filter p =
 --   The original generator's shrink tree will be retained, with values
 --   returning 'Nothing' removed. Subsequent shrinks of those values will be
 --   retained. Compared to 'mapMaybeT', shrinking may be slower but will be
---   optimal.
+--   optimal. Like 'filter', it can force the entire shrink tree below a removed
+--   value.
 --
 --   It's possible that the function will never return 'Just', or will only do
 --   so a larger size than we're currently running at. To avoid looping forever,
